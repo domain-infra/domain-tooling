@@ -1,0 +1,15 @@
+[project]
+name = "domain-devtools"
+version = "0.4.2"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nash Spence and contributors" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+guest = ["pycdlib>=1.14,<2"]
+
+[build-system]
+requires = ["uv_build==0.13.5"]
+build-backend = "uv_build"

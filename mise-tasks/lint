@@ -1,0 +1,5 @@
+#!/bin/sh
+#MISE description="Check formatting and lint without modifying source"
+set -eu
+uv run --locked --group dev ruff format --check .
+exec uv run --locked --group dev ruff check .

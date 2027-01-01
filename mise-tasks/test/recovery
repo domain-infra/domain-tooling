@@ -1,0 +1,11 @@
+#!/bin/sh
+#MISE description="Exercise independent recovery wheels with trusted age, keygen and minisign"
+set -eu
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+uv lock --check --offline
+uv build --offline --wheel --all-packages --out-dir "$work"
+uv venv --offline "$work/venv"
+uv pip install --offline --no-index --find-links "$work" --python "$work/venv/bin/python" domain-recovery
+"$work/venv/bin/python" -IB tools/installed_recovery.py "$@"

@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Check all Python source and tests with strict Pyright"
+set -eu
+exec pyright

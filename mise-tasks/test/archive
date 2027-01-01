@@ -1,0 +1,13 @@
+#!/bin/sh
+#MISE description="Test the standalone domain-archive wheel with trusted age, keygen and zstd tools"
+set -eu
+umask 077
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+uv lock --check --offline
+uv build --offline --wheel --all-packages --out-dir "$work"
+uv venv --offline "$work/venv"
+uv pip install --offline --no-index --python "$work/venv/bin/python" "$work"/domain_archive-*.whl
+uv venv --offline "$work/cli"
+uv pip install --offline --no-index --find-links "$work" --python "$work/cli/bin/python" domain-cli
+"$work/venv/bin/python" -IB tools/installed_archive.py --domain "$work/cli/bin/domain" "$@"

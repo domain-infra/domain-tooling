@@ -1,0 +1,9 @@
+[tools]
+node = "24.10.0"
+"npm:pyright" = "1.1.414"
+python = "3.12.3"
+uv = "0.13.5"
+
+[settings]
+lockfile = true
+python.github_attestations = false

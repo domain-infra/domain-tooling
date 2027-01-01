@@ -1,0 +1,5 @@
+#!/bin/sh
+#MISE description="Sort imports and format Python source"
+set -eu
+uv run --locked --group dev ruff check --select I --fix .
+exec uv run --locked --group dev ruff format .

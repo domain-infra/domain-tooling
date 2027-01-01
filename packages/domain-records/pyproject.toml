@@ -1,0 +1,12 @@
+[project]
+name = "domain-records"
+version = "0.1.3"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nash Spence and contributors" }]
+requires-python = ">=3.12"
+dependencies = ["domain-config>=0.2,<0.3"]
+
+[build-system]
+requires = ["uv_build==0.13.5"]
+build-backend = "uv_build"

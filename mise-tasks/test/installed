@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Build wheels and verify a clean offline CLI install with --minisign PATH"
+set -eu
+exec uv run --locked --group dev python -m tools.installed "$@"

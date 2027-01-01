@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Test source without a deployment or private documents"
+set -eu
+exec uv run --locked --group dev python -m pytest tests/source "$@"

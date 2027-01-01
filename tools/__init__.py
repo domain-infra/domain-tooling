@@ -1,0 +1,1 @@
+"""Repository-local design checks."""

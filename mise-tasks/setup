@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Prepare the locked administrative environment"
+set -eu
+exec uv sync --locked --group dev

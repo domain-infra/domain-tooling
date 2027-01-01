@@ -1,0 +1,7 @@
+#!/bin/sh
+#MISE description="Run the same locked checks locally and in continuous integration"
+set -eu
+mise run setup
+mise run lint
+mise run typecheck
+exec mise run test:source
