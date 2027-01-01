@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Test candidate wheels against a trusted consumer checkout"
+set -eu
+exec python -I tools/compatibility.py "$@"

@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  UV_PYTHON_DOWNLOADS: never
+  MISE_AUTO_INSTALL: "false"
+
+jobs:
+  verify:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: project
+      - name: Install pinned toolchain
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 https://github.com/jdx/mise/releases/download/v2026.7.1/mise-v2026.7.1-linux-x64 -o "$RUNNER_TEMP/bin/mise"
+          echo "1fd2f4337ea305fff1971460ea57b977c70de04e8f6184368b7745251504c2d5  $RUNNER_TEMP/bin/mise" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/mise"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          mise trust
+          mise install --locked
+      - name: Check formatting, lint, strict types and source tests
+        run: mise run ci
+      - name: Exercise isolated package installs
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-linux.tar.gz -o "$RUNNER_TEMP/minisign.tar.gz"
+          echo "9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73  $RUNNER_TEMP/minisign.tar.gz" | sha256sum --check
+          tar -xOzf "$RUNNER_TEMP/minisign.tar.gz" minisign-linux/x86_64/minisign > "$RUNNER_TEMP/bin/minisign"
+          chmod +x "$RUNNER_TEMP/bin/minisign"
+          mise run test:installed -- --minisign "$RUNNER_TEMP/bin/minisign"
+      - name: Check for uncommitted changes
+        run: test -z "$(git status --porcelain)"
+
+  downstream:
+    name: Compatibility (${{ matrix.consumer }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        consumer: [domain-host, domain-platform, domain-agent-server]
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: project
+      - name: Check out the consumer baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: domain-infra/${{ matrix.consumer }}
+          ref: main
+          persist-credentials: false
+          path: consumer
+      - name: Install pinned toolchain
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 https://github.com/jdx/mise/releases/download/v2026.7.1/mise-v2026.7.1-linux-x64 -o "$RUNNER_TEMP/bin/mise"
+          echo "1fd2f4337ea305fff1971460ea57b977c70de04e8f6184368b7745251504c2d5  $RUNNER_TEMP/bin/mise" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/mise"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          mise trust
+          mise install --locked
+      - name: Test candidate wheels with the consumer's locked dependencies
+        run: mise run test:compatibility -- ../consumer
